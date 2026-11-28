@@ -23,6 +23,8 @@ jobs:
         run: pip install websockets
 
       - name: Gyűjtés
+        env:
+          PYTHONUNBUFFERED: "1"   # élő kiírás a naplóban
         run: python tippmix_gyujto.py --tomorites
 
       - name: Mentés a tárolóba
