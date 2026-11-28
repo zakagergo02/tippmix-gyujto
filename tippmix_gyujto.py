@@ -116,9 +116,11 @@ class Wamp:
 
 
 def oddsok_kinyerese(records):
-    """MARKET + OUTCOME + BETTING_OFFER rekordokból sorok: piac, kimenet, odds."""
+    """MARKET + OUTCOME + BETTING_OFFER rekordokból sorok: piac, kimenet, odds (+ angol típus, csapat, vonal)."""
     markets = {r["id"]: r for r in records if r.get("_type") == "MARKET"}
     outcomes = {r["id"]: r for r in records if r.get("_type") == "OUTCOME"}
+    match = next((r for r in records if r.get("_type") == "MATCH"), {})
+    csapat_szerep = {match.get("homeParticipantId"): "home", match.get("awayParticipantId"): "away"}
     rel = {}
     for r in records:
         if r.get("_type") == "MARKET_OUTCOME_RELATION":
@@ -140,6 +142,13 @@ def oddsok_kinyerese(records):
             "kimenet_id": o["id"],
             "odds": r.get("odds"),
             "utolso_valtozas": r.get("lastChangedTime", ""),
+            # gépi feldolgozáshoz (Pinnacle-párosítás):
+            "tipus_en": o.get("typeName", ""),
+            "szakasz": (o.get("eventPartName") or "").strip(),
+            "kulcs": o.get("headerNameKey") or "",
+            "param1": o.get("paramFloat1", ""),
+            "param2": o.get("paramFloat2", ""),
+            "csapat": csapat_szerep.get(o.get("paramParticipantId1"), ""),
         })
     return rows
 
@@ -182,7 +191,8 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
     mappa.mkdir(exist_ok=True)
     fajl = mappa / f"tippmix_{ido():%Y-%m-%d_%H%M}{'_proba' if proba else ''}.csv{'.gz' if tomorites else ''}"
     mezok = ["gyujtes_ido", "bajnoksag", "meccs_id", "meccs", "kezdes", "piaccsoport",
-             "market_id", "piac", "piac_tipus_id", "vonal", "kimenet", "kimenet_id", "odds", "utolso_valtozas"]
+             "market_id", "piac", "piac_tipus_id", "vonal", "kimenet", "kimenet_id", "odds", "utolso_valtozas",
+             "tipus_en", "szakasz", "kulcs", "param1", "param2", "csapat"]
     osszes = 0
     nyit = (lambda p: gzip.open(p, "wt", newline="", encoding="utf-8-sig")) if tomorites else \
         (lambda p: open(p, "w", newline="", encoding="utf-8-sig"))
