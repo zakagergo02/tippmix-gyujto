@@ -91,11 +91,30 @@ KITOLTO = {
 }
 
 
+# tartalék/fiókcsapat jelölők – ezeket elhagyjuk (a kezdési idő és az ellenfél úgyis eldönti)
+TARTALEK = {"2", "ii", "b", "u23", "u21", "u19", "jong", "futuro", "amateure", "res", "reserves"}
+# magyar rövidítések, becenevek
+ALIAS = {
+    "ftc": "ferencvaros", "zte": "zalaegerszeg", "dvsc": "debrecen", "dvtk": "diosgyor", "mtk": "mtk budapest",
+    "ujpest": "ujpest", "nyiregyhaza": "nyiregyhaza spartacus", "eto": "gyor", "mol fehervar": "fehervar",
+    "koebenhavn": "copenhagen", "kobenhavn": "copenhagen", "antwerpen": "antwerp", "rennes": "rennais",
+    "bld": "belediyespor",
+}
+
+
+def magyarit(s: str) -> str:
+    """Magyar átírás közelítése az angolhoz: Olympiakosz -> olympiakos, Levadiakosz -> levadiakos."""
+    s = re.sub(r"sz\b", "s", s)
+    s = s.replace("c", "k")
+    return s
+
+
 def norm(nev: str) -> str:
     nev = unicodedata.normalize("NFKD", nev).encode("ascii", "ignore").decode().lower()
     nev = re.sub(r"[^a-z0-9 ]", " ", nev)
-    szavak = [s for s in nev.split() if s not in KITOLTO]
-    return " ".join(szavak) or nev.strip()
+    szavak = [ALIAS.get(s, s) for s in nev.split()]
+    szavak = [s for s in " ".join(szavak).split() if s not in KITOLTO and s not in TARTALEK]
+    return magyarit(" ".join(szavak) or nev.strip())
 
 
 def hasonlo(a: str, b: str) -> float:
@@ -124,7 +143,10 @@ def parosit(tm_meccsek, fixtures):
         legjobb, pont = None, 0.0
         for f in jeloltek:
             for h, v in szetvalaszt(m["meccs"]):
-                p = min(hasonlo(h, f["participant1Name"]), hasonlo(v, f["participant2Name"]))
+                ph, pv = hasonlo(h, f["participant1Name"]), hasonlo(v, f["participant2Name"])
+                p = min(ph, pv)
+                if max(ph, pv) >= 0.95 and p >= 0.4:  # az egyik csapat biztos, a másik nagyjából
+                    p = max(p, 0.6)
                 if p > pont:
                     legjobb, pont = f, p
         eredmeny.append((m, legjobb if pont >= 0.6 else None, round(pont, 2), legjobb))
@@ -229,6 +251,9 @@ def main():
     veg = kezdet + timedelta(hours=26)
     fixtures = api("fixtures", sportId=10, **{"from": kezdet.strftime("%Y-%m-%dT%H:%M:%SZ"),
                                              "to": veg.strftime("%Y-%m-%dT%H:%M:%SZ")}) or []
+    KI_MAPPA.mkdir(exist_ok=True)
+    with gzip.open(KI_MAPPA / f"oddspapi_meccsek_{nap}.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump(fixtures, fh, ensure_ascii=False)
     for f in fixtures:
         f["_kezd"] = ts(f["startTime"])
     print(f"{len(fixtures)} OddsPapi-meccs ebben az időablakban.")
