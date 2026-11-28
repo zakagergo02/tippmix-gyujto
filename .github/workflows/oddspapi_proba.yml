@@ -1,20 +1,42 @@
-name: OddsPapi próba
+name: Pinnacle kézi futtatás
 
 on:
   workflow_dispatch:
+    inputs:
+      datum:
+        description: "Nap (ÉÉÉÉ-HH-NN), üresen = tegnap"
+        required: false
+      csak_parositas:
+        description: "Csak párosítás (árak nélkül)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 jobs:
-  proba:
+  pinnacle:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: Próba
+      - name: Pinnacle
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           PYTHONUNBUFFERED: "1"
-        run: python oddspapi_proba.py
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.datum }}" ]; then ARGS="$ARGS --datum ${{ inputs.datum }}"; fi
+          if [ "${{ inputs.csak_parositas }}" = "true" ]; then ARGS="$ARGS --csak-parositas"; fi
+          python pinnacle_gyujto.py $ARGS
+      - name: Mentés
+        run: |
+          git config user.name "tippmix-bot"
+          git config user.email "tippmix-bot@users.noreply.github.com"
+          git add pinnacle_adatok pinnacle_piacok.json 2>/dev/null || true
+          git commit -m "Pinnacle $(TZ=Europe/Budapest date +'%Y-%m-%d %H:%M')" || echo "Nincs új adat"
+          git pull --rebase -q && git push
