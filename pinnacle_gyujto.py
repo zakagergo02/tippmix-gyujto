@@ -236,9 +236,28 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--datum", help="ÉÉÉÉ-HH-NN (alap: tegnap, magyar idő)")
     p.add_argument("--csak-parositas", action="store_true")
+    p.add_argument("--teszt-fixture", help="fejlesztői teszt: egy lejátszott OddsPapi-meccs árainak kinyerése")
     a = p.parse_args()
     if not KEY:
         sys.exit("Hiányzik az ODDSPAPI_KEY.")
+    if a.teszt_fixture:
+        kat = piac_katalogus()
+        hist = api("historical-odds", fixtureId=a.teszt_fixture, bookmakers=IRODA)
+        mk = hist["bookmakers"][IRODA]["markets"]
+        elso = min(t["createdAt"] for m in mk.values() for o in m["outcomes"].values() for t in o["players"].get("0", []))
+        utolso = max(t["createdAt"] for m in mk.values() for o in m["outcomes"].values() for t in o["players"].get("0", []))
+        print("árak időtartama:", elso, "->", utolso)
+        fx = {"fixtureId": a.teszt_fixture, "startTime": utolso}  # kezdés helyett: a kinyerés logikájának tesztje
+        kezd = ts(utolso) - timedelta(hours=2)
+        fx["startTime"] = kezd.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        m = {"meccs_id": "teszt", "meccs": "teszt", "bajnoksag": "", "kezdes": "",
+             "gyujtesek": {(kezd - timedelta(hours=6)).astimezone(BP).strftime("%Y-%m-%d %H:%M")}}
+        sorok = arak_kinyerese(hist, fx, m, kat)
+        from collections import Counter
+        print(len(sorok), "sor;", Counter(r["piac_tipus"] for r in sorok).most_common(25))
+        for r in sorok[:3] + [r for r in sorok if "corner" in (r["piac_tipus"] or "")][:4] + [r for r in sorok if "card" in (r["piac_tipus"] or "") or "booking" in (r["piac_tipus"] or "")][:4]:
+            print(r)
+        return
     nap = datetime.strptime(a.datum, "%Y-%m-%d").date() if a.datum else (datetime.now(BP) - timedelta(days=1)).date()
     print(f"Nap: {nap}")
 
