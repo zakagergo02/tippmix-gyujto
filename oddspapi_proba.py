@@ -1,7 +1,8 @@
-"""OddsPapi próba: mit ad a Pinnacle-re (csak felderítés, ~6 kérés a havi keretből)."""
+"""OddsPapi próba 2: Pinnacle történeti odds egy már lejátszott meccsre."""
 import json
 import os
 import time
+from datetime import datetime, timedelta, timezone
 
 import requests
 
@@ -13,49 +14,32 @@ def get(path, **params):
     params["apiKey"] = KEY
     r = requests.get(f"{BASE}/{path}", params=params, timeout=60)
     print(f"\n=== {path} {({k: v for k, v in params.items() if k != 'apiKey'})} -> HTTP {r.status_code}")
-    print("   fejlécek:", {k: v for k, v in r.headers.items() if "limit" in k.lower() or "quota" in k.lower() or "remaining" in k.lower()})
     time.sleep(1.2)
-    try:
-        return r.json()
-    except Exception:
-        print("   nem JSON:", r.text[:300])
-        return None
-
-
-def show(x, n=1500):
-    print("  ", json.dumps(x, ensure_ascii=False)[:n])
+    return r.json() if r.headers.get("content-type", "").startswith("application/json") else r.text[:300]
 
 
 bms = get("bookmakers")
-lst = bms if isinstance(bms, list) else (bms or {}).get("data", bms)
-print("   irodák száma:", len(lst) if isinstance(lst, list) else "?")
-print("   pinnacle:", [b for b in (lst or []) if "pinnacle" in json.dumps(b).lower()][:5])
-print("   tippmix:", [b for b in (lst or []) if "tippmix" in json.dumps(b).lower()][:5])
+print("   pinnacle slugok:", [b["slug"] for b in bms if "pinnacle" in b["slug"] or b.get("cloneOf") == "pinnacle" and "pin" in b["slug"]])
 
-tours = get("tournaments", sportId=10)
-tl = tours if isinstance(tours, list) else (tours or {}).get("data", [])
-print("   bajnokságok:", len(tl) if isinstance(tl, list) else tl)
-if isinstance(tl, list) and tl:
-    show(tl[0], 600)
-    pl = [t for t in tl if "premier league" in json.dumps(t).lower() and "england" in json.dumps(t).lower()]
-    print("   PL jelöltek:", json.dumps(pl[:3], ensure_ascii=False)[:800])
-    tid = (pl[0].get("tournamentId") or pl[0].get("id")) if pl else 17
-else:
-    tid = 17
+fl = get("fixtures", tournamentId=17)
+now = datetime.now(timezone.utc)
+kesz = [f for f in fl if now - timedelta(days=8) < datetime.fromisoformat(f["startTime"].replace("Z", "+00:00")) < now - timedelta(hours=3)]
+print("   elmúlt 8 nap PL-meccsei:", [(f["fixtureId"], f["participant1Name"], f["participant2Name"], f["startTime"], f["hasOdds"]) for f in kesz][:12])
 
-fx = get("fixtures", tournamentId=tid)
-fl = fx if isinstance(fx, list) else (fx or {}).get("data", [])
-print("   meccsek:", len(fl) if isinstance(fl, list) else fl)
-if isinstance(fl, list) and fl:
-    show(fl[0], 1200)
-    fid = fl[0].get("fixtureId") or fl[0].get("id")
-    od = get("odds", fixtureId=fid)
-    show(od, 3000)
-    if isinstance(od, dict):
-        bk = od.get("bookmakerOdds") or od.get("bookmakers") or {}
-        print("   irodák a meccsen:", list(bk.keys())[:40] if isinstance(bk, dict) else type(bk))
-    h = get("historical-odds", fixtureId=fid, bookmakers="pinnacle")
-    show(h, 2500)
-
-mk = get("markets", sportId=10)
-show(mk, 2500)
+for f in kesz[:2]:
+    for slug in ["pinnacle", "pinnacle+30"]:
+        h = get("historical-odds", fixtureId=f["fixtureId"], bookmakers=slug)
+        s = json.dumps(h, ensure_ascii=False)
+        print("   méret:", len(s))
+        print("  ", s[:1500])
+        if isinstance(h, dict):
+            bk = h.get("bookmakers", {})
+            for b, data in bk.items():
+                mk = data.get("markets", {})
+                print(f"   {b}: {len(mk)} piac, piac-azonosítók: {list(mk.keys())[:80]}")
+                # zárás előtti utolsó ár az 1X2-re
+                m = mk.get("101", {})
+                for oid, o in m.get("outcomes", {}).items():
+                    ticks = o.get("players", {}).get("0", [])
+                    if ticks:
+                        print(f"     1X2 kimenet {oid}: {len(ticks)} árváltozás, első {ticks[0]}, utolsó {ticks[-1]}")
