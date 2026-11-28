@@ -1,0 +1,34 @@
+name: Tippmix gyűjtés
+
+on:
+  schedule:
+    - cron: "0 9 * * *"   # minden nap 09:00 UTC = 10:00 magyar idő (télen)
+  workflow_dispatch:       # kézi indítás gomb
+
+permissions:
+  contents: write
+
+jobs:
+  gyujt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Csomagok telepítése
+        run: pip install websockets
+
+      - name: Gyűjtés
+        run: python tippmix_gyujto.py --tomorites
+
+      - name: Mentés a tárolóba
+        run: |
+          git config user.name "tippmix-bot"
+          git config user.email "tippmix-bot@users.noreply.github.com"
+          git add tippmix_adatok figyelt_bajnoksagok.txt
+          git commit -m "Gyűjtés $(TZ=Europe/Budapest date +'%Y-%m-%d %H:%M')" || echo "Nincs új adat"
+          git push
