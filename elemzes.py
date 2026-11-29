@@ -90,13 +90,14 @@ def olvas(utvonal):
         yield from csv.DictReader(fh, delimiter=";")
 
 
-def arres_nelkul(sorok, mezo):
-    """Egy piac kimenetei -> árrés nélküli esélyek (csak ha minden kimenetnek van ára)."""
+def arres_nelkul(sorok, mezo, osszeg=1.0):
+    """Egy piac kimenetei -> árrés nélküli esélyek (csak ha minden kimenetnek van ára).
+    osszeg: a kimenetek valódi esélyeinek összege (kétesélynél 2, mert minden eredményt két kimenet fed le)."""
     arak = [float(r[mezo]) if r.get(mezo) not in ("", None) else None for r in sorok]
     if any(a is None or a <= 1 for a in arak):
         return {}
     s = sum(1 / a for a in arak)
-    return {r["kimenet"]: (1 / a) / s for r, a in zip(sorok, arak)}
+    return {r["kimenet"]: osszeg * (1 / a) / s for r, a in zip(sorok, arak)}
 
 
 def main():
@@ -117,7 +118,8 @@ def main():
         piacok[(r["tippmix_meccs_id"], r["gyujtes_ido"], r["piac_id"])].append(r)
     pin = {}
     for (mid, gy, _), sorok in piacok.items():
-        zaro, most = arres_nelkul(sorok, "zaro_ar"), arres_nelkul(sorok, "ar_gyujteskor")
+        osszeg = 2.0 if sorok[0]["piac_tipus"] == "doublechance" else 1.0
+        zaro, most = arres_nelkul(sorok, "zaro_ar", osszeg), arres_nelkul(sorok, "ar_gyujteskor", osszeg)
         for r in sorok:
             v = vonal_str(r["vonal"]) if r["piac_tipus"] in VONALAS else ""
             kulcs = (mid, gy, r["piac_tipus"], r["szakasz"], v, r["kimenet"])
