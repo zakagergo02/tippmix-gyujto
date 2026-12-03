@@ -62,16 +62,28 @@ def kell_e(t):
 
 
 class Wamp:
-    """Egyszerű WAMP-kliens: több kérés mehet egyszerre, a válaszokat azonosító alapján párosítja."""
-    def __init__(self, ws):
-        self.ws = ws
+    """Egyszerű WAMP-kliens: több kérés mehet egyszerre, a válaszokat azonosító alapján párosítja.
+    Ha a TippmixPro bontja a kapcsolatot, magától újrakapcsolódik és megismétli a félbemaradt kéréseket."""
+    UJRAKAPCSOLODAS = 5   # ennyiszer próbál újra kapcsolódni egy megszakadás után
+    KERES_PROBA = 4       # egy kérést legfeljebb ennyiszer küld el (megszakadásonként újra)
+
+    def __init__(self):
+        self.ws = None
         self.req = 0
-        self.var = {}
+        self.var = {}            # kérés-azonosító -> (future, kapcsolat sorszáma)
         self.korlat = asyncio.Semaphore(PARHUZAMOS)
-        self.olvaso = asyncio.create_task(self._olvas())
+        self.zar = asyncio.Lock()
+        self.szam = 0            # hányadik kapcsolatnál tartunk
+        self.olvaso = None
+        self.halott = False      # végleg nem sikerült újrakapcsolódni
 
     @classmethod
     async def connect(cls):
+        w = cls()
+        await w._kapcsolodj()
+        return w
+
+    async def _kapcsolodj(self):
         ws = await websockets.connect(
             URL, subprotocols=["wamp.2.json"], origin=ORIGIN,
             max_size=50 * 1024 * 1024, open_timeout=30,
@@ -79,40 +91,92 @@ class Wamp:
         await ws.send(json.dumps([1, REALM, {"roles": {"caller": {}, "subscriber": {}}}]))
         msg = json.loads(await asyncio.wait_for(ws.recv(), 30))
         if msg[0] != 2:
+            await ws.close()
             raise RuntimeError(f"Nem sikerült a kapcsolódás: {msg}")
-        return cls(ws)
+        self.ws = ws
+        self.szam += 1
+        self.olvaso = asyncio.create_task(self._olvas(ws, self.szam))
 
-    async def _olvas(self):
-        async for raw in self.ws:
-            msg = json.loads(raw)
-            if msg[0] in (50, 8) and msg[1] in self.var:
-                fut = self.var.pop(msg[1])
-                if not fut.done():
-                    fut.set_result(msg)
+    async def _olvas(self, ws, szam):
+        try:
+            async for raw in ws:
+                msg = json.loads(raw)
+                if msg[0] in (50, 8) and msg[1] in self.var:
+                    fut, _ = self.var.pop(msg[1])
+                    if not fut.done():
+                        fut.set_result(msg)
+        except websockets.ConnectionClosed:
+            pass
+        finally:
+            # a kapcsolat megszűnt: az ezen várakozó kéréseket azonnal értesítjük, hogy újrapróbálhassák
+            for rid, (fut, s) in list(self.var.items()):
+                if s == szam:
+                    self.var.pop(rid, None)
+                    if not fut.done():
+                        fut.set_exception(ConnectionError("a kapcsolat megszakadt"))
+
+    async def _ujrakapcsolodas(self, regi_szam):
+        async with self.zar:
+            if self.halott:
+                raise ConnectionError("a TippmixPro nem elérhető")
+            if self.szam != regi_szam:
+                return  # egy másik kérés közben már újrakapcsolódott
+            print("   ! a TippmixPro bontotta a kapcsolatot, újrakapcsolódás...")
+            try:
+                await self.ws.close()
+            except Exception:
+                pass
+            for proba in range(1, self.UJRAKAPCSOLODAS + 1):
+                await asyncio.sleep(5 * proba)
+                try:
+                    await self._kapcsolodj()
+                    print(f"   OK, újra kapcsolódva ({proba}. próbálkozás).")
+                    return
+                except Exception as e:
+                    print(f"   ! újrakapcsolódás sikertelen ({proba}/{self.UJRAKAPCSOLODAS}): {e}")
+            self.halott = True
+            raise ConnectionError("nem sikerült újrakapcsolódni a TippmixPro-hoz")
 
     async def dump(self, topic):
         """Egy 'témát' kér le (mint az oldal), visszaadja a rekordok listáját."""
-        async with self.korlat:
-            self.req += 1
-            rid = self.req
-            fut = asyncio.get_running_loop().create_future()
-            self.var[rid] = fut
-            await self.ws.send(json.dumps([48, rid, {}, "/sports#initialDump", [], {"topic": topic}]))
-            try:
-                msg = await asyncio.wait_for(fut, 60)
-            except asyncio.TimeoutError:
-                self.var.pop(rid, None)
-                print(f"   ! időtúllépés: {topic}")
-                return []
-            await asyncio.sleep(SZUNET)
-        if msg[0] == 50:
-            return (msg[4] if len(msg) > 4 else {}).get("records", [])
-        print(f"   ! hiba a(z) {topic} kérésnél: {str(msg)[:200]}")
+        for _ in range(self.KERES_PROBA):
+            if self.halott:
+                raise ConnectionError("a TippmixPro nem elérhető")
+            async with self.korlat:
+                szam, ws = self.szam, self.ws
+                self.req += 1
+                rid = self.req
+                fut = asyncio.get_running_loop().create_future()
+                self.var[rid] = (fut, szam)
+                try:
+                    await ws.send(json.dumps([48, rid, {}, "/sports#initialDump", [], {"topic": topic}]))
+                    msg = await asyncio.wait_for(fut, 60)
+                except asyncio.TimeoutError:
+                    self.var.pop(rid, None)
+                    print(f"   ! időtúllépés: {topic}")
+                    return []
+                except (websockets.ConnectionClosed, ConnectionError):
+                    self.var.pop(rid, None)
+                    msg = None
+                else:
+                    await asyncio.sleep(SZUNET)
+            if msg is None:
+                await self._ujrakapcsolodas(szam)  # hiba esetén kivételt dob
+                continue
+            if msg[0] == 50:
+                return (msg[4] if len(msg) > 4 else {}).get("records", [])
+            print(f"   ! hiba a(z) {topic} kérésnél: {str(msg)[:200]}")
+            return []
+        print(f"   ! többszöri megszakadás után kihagyva: {topic}")
         return []
 
     async def close(self):
-        self.olvaso.cancel()
-        await self.ws.close()
+        if self.olvaso:
+            self.olvaso.cancel()
+        try:
+            await self.ws.close()
+        except Exception:
+            pass
 
 
 def oddsok_kinyerese(records):
@@ -200,11 +264,17 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
         wr = csv.DictWriter(f, fieldnames=mezok, delimiter=";")
         wr.writeheader()
         kesz = 0
+        kihagyott = 0
 
         async def egy_meccs(m):
-            nonlocal kesz, osszes
-            csoportok = await asyncio.gather(
-                *(w.dump(f"{BASE}/{m['meccs_id']}/match-odds/market-group/{c}") for c in PIACCSOPORTOK))
+            nonlocal kesz, osszes, kihagyott
+            try:
+                csoportok = await asyncio.gather(
+                    *(w.dump(f"{BASE}/{m['meccs_id']}/match-odds/market-group/{c}") for c in PIACCSOPORTOK))
+            except ConnectionError as e:
+                kihagyott += 1
+                print(f"   ! kihagyva: {m['meccs']} ({e})")
+                return
             latott = set()
             for csop, recs in zip(PIACCSOPORTOK, csoportok):
                 for row in oddsok_kinyerese(recs):
@@ -221,6 +291,10 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
         await asyncio.gather(*(egy_meccs(m) for m in meccsek))
     await w.close()
     print(f"\nKész: {osszes} odds mentve ide: {fajl}")
+    if kihagyott:
+        print(f"Figyelem: {kihagyott} meccs kimaradt, mert a TippmixPro nem volt elérhető.")
+    if meccsek and osszes == 0:
+        raise SystemExit("Hiba: egyetlen odds sem lett mentve.")
 
 
 if __name__ == "__main__":
