@@ -1,3 +1,5 @@
+Albánia – Albán bajnokság 2026/2026
+Algéria – Algériai 2. 2026/2027
 Algéria – Algériai bajnokság 2026/2027
 Andorra – Andorrai bajnokság 2026/2027
 Anglia – Angol Isthmian Div. 1., Dél 2026/2027
@@ -6,11 +8,13 @@ Anglia – Angol Liga 1. 2026/2027
 Anglia – Angol Liga 2. 2026/2027
 Anglia – Angol Liga bajnokság 2026/2027
 Anglia – Angol NPL 2026/2027
+Anglia – Angol NPL 2026/2027
 Anglia – Angol Nemzeti Liga 2. 2026/2027
 Anglia – Angol Nemzeti Liga 2026/2027
 Anglia – Angol Southern League 2026/2027
 Anglia – Premier Liga 2026/2027
 Angola – Angolai bajnokság 2026/2027
+Antigua és Barbuda – Antigua és Barbuda-i bajnokság 2026/2027
 Argentína – Argentin 2. 2026
 Argentína – Argentin 3., Metropolitana 2026
 Argentína – Argentin 4. 2026
@@ -18,7 +22,6 @@ Argentína – Argentin bajnokság 2026/2026
 Aruba – Arubai bajnokság 2026/2027
 Ausztria – Osztrák 2. 2026/2027
 Ausztria – Osztrák bajnokság 2026/2027
-Ausztrália – Ausztrál Championship 2026
 Ausztrália – Ausztrál bajnokság 2026/2027
 Azerbajdzsán – Azeri bajnokság 2026/2027
 Bahrein – Bahreini bajnokság 2026/2027
@@ -29,6 +32,8 @@ Belgium – Belga bajnokság 2026/2027
 Bolívia – Bolíviai bajnokság 2026
 Bosznia-Hercegovina – Bosnyák bajnokság 2026/2027
 Botswana – Botswanai bajnokság 2027
+Brazília – Brazil Carioca Serie B1 2026
+Brunei – Brunei bajnokság 2027
 Bulgária – Bolgár 2. 2026/2027
 Bulgária – Bolgár bajnokság 2026/2027
 Burkina Faso – Burkina Faso-i bajnokság 2026/2027
@@ -43,18 +48,16 @@ Dánia – Dán bajnokság 2026/2027
 Dél-Afrika – Dél-afrikai 2. 2026/2027
 Dél-Afrika – Dél-afrikai 3. 2026/2027
 Dél-Afrika – Dél-afrikai bajnokság 2026/2027
+Dél-Korea – Dél-koreai 2. 2026
 Dél-Korea – Dél-koreai bajnokság 2026
 Ecuador – Ecuadori bajnokság 2026
 Egyesült Arab Emirátusok – Egyesült Arab Emirátusok 2. 2026/2027
-Egyesült Arab Emirátusok – Egyesült Arab Emirátusok 3. 2027
 Egyesült Arab Emirátusok – Egyesült Arab Emirátusok bajnokság 2026/2027
 Egyiptom – Egyiptomi bajnokság 2026/2027
-Elefántcsontpart – Elefántcsontparti 2. 2026/2027
 Elefántcsontpart – Elefántcsontparti bajnokság 2026/2027
 Etiópia – Etiópiai bajnokság 2027
 Franciaország – Francia 2. 2026/2027
 Franciaország – Francia 3. 2026/2027
-Franciaország – Francia 4. 2026/2027
 Franciaország – Francia bajnokság 2026/2027
 Fülöp-szigetek – Fülöp-szigetek PFL 2027
 Georgia – Georgiai bajnokság 2026
@@ -65,8 +68,10 @@ Görögország – Görög 2.
 Görögország – Görög 3. 2027
 Görögország – Görög bajnokság 2026/2027
 Hollandia – Holland 2. 2026/2027
+Hollandia – Holland 3. 2026/2027
 Hollandia – Holland 4. 2026/2027
 Hollandia – Holland bajnokság 2026/2027
+Hongkong – Hongkongi 2. 2026/2027
 Horvátország – Horvát 2. 2026/2027
 Horvátország – Horvát 3. 2026/2027
 Horvátország – Horvát bajnokság 2026/2027
@@ -75,27 +80,30 @@ Indonézia – Indonéz 3. 2026/2027
 Indonézia – Indonéz bajnokság 2026/2027
 Irak – Iraki bajnokság 2026/2027
 Irán – Iráni bajnokság 2026/2027
+Izrael – Izraeli 2. 2026/2027
 Izrael – Izraeli 3. 2026/2027
+Izrael – Izraeli 4. 2026/2027
 Izrael – Izraeli bajnokság 2026/2027
 Japán – Japán 2. 2027
 Japán – Japán 3. 2027
 Japán – Japán bajnokság 2027
-Jordánia – Jordán bajnokság 2027
 Kambodzsa – Kambodzsai bajnokság 2026/2027
 Katar – Katari bajnokság 2026/2027
 Kenya – Kenyai 2. 2026/2027
 Kenya – Kenyai bajnokság 2026/2027
-Kolumbia – Kolumbiai 2. 2026
 Kolumbia – Kolumbiai bajnokság 2026
+Koszovó – Koszovói bajnokság 2026/2027
 Kuvait – Kuvaiti bajnokság 2026/2027
 Lengyelország – Lengyel 2. 2026/2027
 Lengyelország – Lengyel 3. 2026/2027
 Lengyelország – Lengyel bajnokság 2026/2027
-Libéria – Libériai bajnokság 2026/2027
+Libanon – Libanoni 2. 2026/2027
+Libanon – Libanoni bajnokság 2027
 Luxemburg – Luxemburgi 2. 2026/2027
 Luxemburg – Luxemburgi bajnokság 2026/2027
 Magyarország – NB I 2026/2027
 Magyarország – NB II 2026/2027
+Malajzia – Malajziai 2. 2027
 Malajzia – Malajziai bajnokság 2027
 Malawi – Malawi bajnokság 2027
 Maldív-szigetek – Maldív-szigeteki bajnokság 2027
@@ -105,12 +113,13 @@ Marokkó – Marokkói bajnokság 2026/2027
 Mauritánia – Mauritániai bajnokság 2026/2027
 Mexikó – Mexikói 5. 2026/2027
 Mexikó – Mexikói bajnokság 2026
+Mianmar – Mianmari 2. 2027
+Mianmar – Mianmari bajnokság 2027
 Moldova – Moldáv bajnokság 2026/2026
 Montenegró – Montenegrói 2. 2026/2027
 Montenegró – Montenegrói bajnokság 2026/2027
 Málta – Máltai 2. 2027
 Málta – Máltai bajnokság 2026/2028
-Nigéria – Nigériai bajnokság 2027
 Norvégia – Norvég 2. 2026
 Norvégia – Norvég bajnokság 2026
 Németország – Bundesliga 1. 2026/2027
@@ -122,6 +131,8 @@ Olaszország – Olasz A 2026/2027
 Olaszország – Olasz B 2026/2027
 Olaszország – Olasz C 2026/2027
 Olaszország – Olasz D 2026/2027
+Olaszország – Olasz Primavera 1 2026/2027
+Olaszország – Olasz Primavera 2 2026/2027
 Olaszország – Olasz Primavera 3 2026/2027
 Omán – Ománi bajnokság 2026/2027
 Paraguay – Paraguayi bajnokság 2026
@@ -145,20 +156,25 @@ Skócia – Skót Lowland Liga 2026/2027
 Skócia – Skót bajnokság 2026/2027
 Spanyolország – Spanyol 2. 2026/2027
 Spanyolország – Spanyol 3. 2026/2027
+Spanyolország – Spanyol 4. 2026/2027
 Spanyolország – Spanyol 5. 2026/2027
 Spanyolország – Spanyol bajnokság 2026/2027
 Svájc – Svájci 2. 2026/2027
+Svájc – Svájci 4. 2026/2027
 Svájc – Svájci bajnokság 2026/2027
 Svédország – Svéd 2. 2026
+Szaúd-Arábia – Szaúdi 2. 2026/2027
 Szaúd-Arábia – Szaúdi bajnokság 2026/2027
+Szenegál – Szenegáli bajnokság 2027
 Szerbia – Szerb 2. 2026/2027
 Szerbia – Szerb bajnokság 2026/2027
 Szlovákia – Szlovák bajnokság 2026/2027
 Szlovénia – Szlovén bajnokság 2026/2027
 Tajvan – Tajvani 2. 2027
+Tajvan – Tajvani bajnokság 2027
 Tanzánia – Tanzániai bajnokság 2026/2027
+Thaiföld – Thaiföldi 2. 2026/2027
 Thaiföld – Thaiföldi bajnokság 2026/2027
-Trinidad és Tobago – Trinidad és Tobagó-i bajnokság 2027
 Tunézia – Tunéziai bajnokság 2026/2027
 Törökország – Török 2. 2026/2027
 Törökország – Török 3. 2026/2027
@@ -178,3 +194,6 @@ Zambia – Zambiai bajnokság 2026/2027
 Észak-Írország – Észak-Ír bajnokság 2026/2027
 Írország – Ír Leinster Senior Liga 2026/2027
 Örményország – Örmény bajnokság 2026/2027
+Új-Zéland – Új-zélandi bajnokság 2026
+Üzbegisztán – Üzbég 2. 2026/2026
+Üzbegisztán – Üzbég bajnokság 2026
