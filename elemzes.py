@@ -103,11 +103,15 @@ def arres_nelkul(sorok, mezo, osszeg=1.0):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--datum")
+    p.add_argument("--ujra", action="store_true", help="akkor is lefut, ha erre a napra már kész az elemzés")
     a = p.parse_args()
     nap = datetime.strptime(a.datum, "%Y-%m-%d").date() if a.datum else (datetime.now(BP) - timedelta(days=1)).date()
     pin_fajl = GYOKER / "pinnacle_adatok" / f"pinnacle_{nap}.csv.gz"
     if not pin_fajl.exists():
         print(f"Nincs Pinnacle-adat erre a napra: {nap}")
+        return
+    if not a.ujra and (KI / f"ertek_{nap}.csv.gz").exists():
+        print(f"Erre a napra ({nap}) már kész az elemzés – kihagyva. Újra: --ujra")
         return
 
     # Pinnacle: (tippmix_meccs_id, gyujtes_ido, tipus, szakasz, vonal, kimenet) -> valódi esély zárókor / mentéskor

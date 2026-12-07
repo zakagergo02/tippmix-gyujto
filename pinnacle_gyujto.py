@@ -236,6 +236,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--datum", help="ÉÉÉÉ-HH-NN (alap: tegnap, magyar idő)")
     p.add_argument("--csak-parositas", action="store_true")
+    p.add_argument("--ujra", action="store_true", help="akkor is lekéri, ha erre a napra már van adat")
     p.add_argument("--teszt-fixture", help="fejlesztői teszt: egy lejátszott OddsPapi-meccs árainak kinyerése")
     a = p.parse_args()
     if not KEY:
@@ -260,6 +261,9 @@ def main():
         return
     nap = datetime.strptime(a.datum, "%Y-%m-%d").date() if a.datum else (datetime.now(BP) - timedelta(days=1)).date()
     print(f"Nap: {nap}")
+    if not a.ujra and not a.csak_parositas and (KI_MAPPA / f"pinnacle_{nap}.csv.gz").exists():
+        print("Erre a napra már van Pinnacle-adat (egy korábbi futás letöltötte) – kihagyva. Újra: --ujra")
+        return
 
     tm = tippmix_meccsek(nap)
     print(f"{len(tm)} Tippmix-meccs ezen a napon.")
