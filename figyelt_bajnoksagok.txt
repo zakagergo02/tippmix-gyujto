@@ -2,18 +2,23 @@ Anglia – Angol Isthmian Premier Liga 2026/2027
 Anglia – Angol Liga 1. 2026/2027
 Anglia – Angol Liga 2. 2026/2027
 Anglia – Angol Liga bajnokság 2026/2027
+Anglia – Angol NPL 2026/2027
+Anglia – Angol NPL 2026/2027
 Anglia – Angol Nemzeti Liga 2. 2026/2027
 Anglia – Angol Nemzeti Liga 2026/2027
 Anglia – Angol Professional Development Liga 2026/2026
+Anglia – Angol Southern League 2026/2027
 Anglia – Premier Liga 2026/2027
+Angola – Angolai bajnokság 2026/2027
 Argentína – Argentin bajnokság 2026/2026
-Aruba – Arubai bajnokság 2026/2027
 Ausztria – Osztrák 2. 2026/2027
 Ausztria – Osztrák bajnokság 2026/2027
 Ausztrália – Ausztrál bajnokság 2026/2027
 Azerbajdzsán – Azeri 2. 2027
 Belgium – Belga bajnokság 2026/2027
 Bolívia – Bolíviai bajnokság 2026
+Botswana – Botswanai bajnokság 2027
+Bulgária – Bolgár bajnokság 2026/2027
 Ciprus – Ciprusi bajnokság 2026/2027
 Costa Rica – Costa Rica-i bajnokság 2026/2027
 Csehország – Cseh bajnokság 2026/2027
@@ -26,22 +31,26 @@ Egyiptom – Egyiptomi bajnokság 2026/2027
 Franciaország – Francia 2. 2026/2027
 Franciaország – Francia 3. 2026/2027
 Franciaország – Francia bajnokság 2026/2027
+Georgia – Georgiai 2. 2026
 Georgia – Georgiai bajnokság 2026
 Görögország – Görög 2.
 Görögország – Görög bajnokság 2026/2027
 Hollandia – Holland 2. 2026/2027
 Hollandia – Holland bajnokság 2026/2027
+Horvátország – Horvát 3. 2026/2027
 Horvátország – Horvát bajnokság 2026/2027
 India – Indiai Delhi Premier League 2026/2027
+India – Indiai Guwahati Premier League 2026
 India – Indiai I-League 3 2026/2027
 India – Indiai I-Liga 2026/2027
+India – Indiai Mumbai Premier League 2026/2027
 India – Indiai Szuperliga 2026/2027
 Indonézia – Indonéz 2. 2026/2027
 Indonézia – Indonéz 3. 2026/2027
 Indonézia – Indonéz bajnokság 2026/2027
+Irak – Iraki 2. 2027
 Irán – Iráni bajnokság 2026/2027
 Izrael – Izraeli bajnokság 2026/2027
-Jamaika – Jamaikai bajnokság 2026/2027
 Japán – Japán 2. 2027
 Japán – Japán bajnokság 2027
 Kolumbia – Kolumbiai 2. 2026
@@ -53,15 +62,18 @@ Libanon – Libanoni bajnokság 2027
 Luxemburg – Luxemburgi bajnokság 2026/2027
 Magyarország – NB I 2026/2027
 Magyarország – NB II 2026/2027
+Mauritánia – Mauritániai bajnokság 2026/2027
 Mexikó – Mexikói bajnokság 2026
 Montenegró – Montenegrói 2. 2026/2027
 Montenegró – Montenegrói bajnokság 2026/2027
+Nigéria – Nigériai bajnokság 2027
 Norvégia – Norvég bajnokság 2026
 Németország – Bundesliga 1. 2026/2027
 Németország – Bundesliga 2. 2026/2027
 Németország – Bundesliga 3. 2026/2027
 Olaszország – Olasz A 2026/2027
 Olaszország – Olasz B 2026/2027
+Olaszország – Olasz C 2026/2027
 Peru – Perui 2. 2026
 Peru – Perui bajnokság 2026
 Portugália – Portugál 2. 2026/2027
@@ -75,6 +87,8 @@ Skócia – Skót Liga bajnokság 2026/2027
 Skócia – Skót Lowland Liga 2026/2027
 Skócia – Skót bajnokság 2026/2027
 Spanyolország – Spanyol 2. 2026/2027
+Spanyolország – Spanyol 4. 2026/2027
+Spanyolország – Spanyol 5. 2026/2027
 Spanyolország – Spanyol bajnokság 2026/2027
 Svájc – Svájci 2. 2026/2027
 Svájc – Svájci bajnokság 2026/2027
@@ -83,11 +97,14 @@ Szaúd-Arábia – Szaúdi bajnokság 2026/2027
 Szerbia – Szerb 2. 2026/2027
 Szerbia – Szerb bajnokság 2026/2027
 Szlovákia – Szlovák bajnokság 2026/2027
+Tajvan – Tajvani bajnokság 2027
+Tanzánia – Tanzániai bajnokság 2026/2027
 Tunézia – Tunéziai 2. 2026/2027
 Törökország – Török 2. 2026/2027
 Törökország – Török bajnokság 2026/2027
 USA – MLS 2026
 Uganda – Ugandai bajnokság 2026/2027
+Ukrajna – Ukrán 3. 2026/2027
 Ukrajna – Ukrán bajnokság 2026/2027
 Wales – Walesi bajnokság 2026/2027
 Észak-Írország – Észak-Ír bajnokság 2026/2027
