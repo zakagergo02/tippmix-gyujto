@@ -1,0 +1,50 @@
+name: Tippmix közeli gyűjtés (óránként)
+
+# Óránként lementi a következő 3 órában kezdődő meccsek Tippmix-oddsait (csak a Pinnacle-lel
+# párosítható piacokat). Így minden meccsről lesz kép kb. 3, 2 és 1 órával a kezdés előtt is,
+# és mérhető, hogy a Tippmix késik-e, amikor a Pinnacle ára elmozdul.
+# A Pinnacle-árakat és az elemzést a napi "Tippmix gyűjtés" futás készíti el másnap.
+
+on:
+  schedule:
+    - cron: "47 7-22 * * *"  # 07:47–22:47 UTC = 08:47–23:47 magyar idő (télen); nem kerek perc, mert azt a GitHub gyakran késlelteti
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kozeli
+  cancel-in-progress: false
+
+jobs:
+  gyujt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Csomagok telepítése
+        run: pip install websockets
+
+      - name: Tippmix-gyűjtés (következő 3 óra)
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tippmix_gyujto.py --orak 3 --kozeli --tomorites
+
+      - name: Mentés a tárolóba
+        run: |
+          git config user.name "tippmix-bot"
+          git config user.email "tippmix-bot@users.noreply.github.com"
+          git add tippmix_adatok
+          git commit -m "Közeli gyűjtés $(TZ=Europe/Budapest date +'%Y-%m-%d %H:%M')" || { echo "Nincs új adat"; exit 0; }
+          # a napi futás közben is menthet: ütközésnél újrapróbáljuk
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

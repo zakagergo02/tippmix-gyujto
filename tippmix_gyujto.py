@@ -10,6 +10,8 @@ Mit csinál:
 
 Futtatás (próba, csak 3 meccs):   python tippmix_gyujto.py --proba
 Futtatás (teljes, 24 óra előre):  python tippmix_gyujto.py
+Futtatás (közeli, óránkénti):      python tippmix_gyujto.py --orak 3 --kozeli
+  (csak a Pinnacle-lel párosítható piacokat menti, a fájlnév végén "_kozeli")
 Telepítés egyszer:                 pip install websockets
 """
 import argparse
@@ -217,7 +219,13 @@ def oddsok_kinyerese(records):
     return rows
 
 
-async def main(proba: bool, orak: int, tomorites: bool = False):
+def parosithato(row):
+    """Igaz, ha az elemzés tud ehhez a sorhoz Pinnacle-piacot párosítani (közeli módban csak ezeket mentjük)."""
+    from elemzes import tippmix_kulcs
+    return tippmix_kulcs(row) is not None
+
+
+async def main(proba: bool, orak: int, tomorites: bool = False, kozeli: bool = False):
     most_ms = int(time.time() * 1000)
     hatar_ms = most_ms + orak * 3600 * 1000
     gyujtes_ido = ido().strftime("%Y-%m-%d %H:%M")
@@ -230,9 +238,10 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
     print(f"{len(tornak)} foci-bajnokság/kupa található.")
     tornak = [t for t in tornak if kell_e(t)]
     print(f"Szűrés után {len(tornak)} bajnokság marad (női, utánpótlás, válogatott, kupa kihagyva).")
-    lista = Path(__file__).with_name("figyelt_bajnoksagok.txt")
-    lista.write_text("\n".join(sorted(f"{t.get('venueName', '')} – {t.get('name', '')}" for t in tornak)),
-                     encoding="utf-8")
+    if not kozeli:  # a bajnokságlistát csak a napi teljes gyűjtés frissíti
+        lista = Path(__file__).with_name("figyelt_bajnoksagok.txt")
+        lista.write_text("\n".join(sorted(f"{t.get('venueName', '')} – {t.get('name', '')}" for t in tornak)),
+                         encoding="utf-8")
 
     async def torna_meccsei(t):
         recs = await w.dump(
@@ -253,7 +262,7 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
 
     mappa = Path(__file__).with_name("tippmix_adatok")
     mappa.mkdir(exist_ok=True)
-    fajl = mappa / f"tippmix_{ido():%Y-%m-%d_%H%M}{'_proba' if proba else ''}.csv{'.gz' if tomorites else ''}"
+    fajl = mappa / f"tippmix_{ido():%Y-%m-%d_%H%M}{'_kozeli' if kozeli else ''}{'_proba' if proba else ''}.csv{'.gz' if tomorites else ''}"
     mezok = ["gyujtes_ido", "bajnoksag", "meccs_id", "meccs", "kezdes", "piaccsoport",
              "market_id", "piac", "piac_tipus_id", "vonal", "kimenet", "kimenet_id", "odds", "utolso_valtozas",
              "tipus_en", "szakasz", "kulcs", "param1", "param2", "csapat"]
@@ -280,6 +289,8 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
                 for row in oddsok_kinyerese(recs):
                     if row["kimenet_id"] in latott:
                         continue
+                    if kozeli and not parosithato(row):
+                        continue
                     latott.add(row["kimenet_id"])
                     wr.writerow({"gyujtes_ido": gyujtes_ido, **m, "piaccsoport": csop, **row})
                     osszes += 1
@@ -293,6 +304,8 @@ async def main(proba: bool, orak: int, tomorites: bool = False):
     print(f"\nKész: {osszes} odds mentve ide: {fajl}")
     if kihagyott:
         print(f"Figyelem: {kihagyott} meccs kimaradt, mert a TippmixPro nem volt elérhető.")
+    if not meccsek and fajl.exists():
+        fajl.unlink()  # nincs meccs az időablakban: üres fájlt nem mentünk
     if meccsek and osszes == 0:
         raise SystemExit("Hiba: egyetlen odds sem lett mentve.")
 
@@ -302,5 +315,6 @@ if __name__ == "__main__":
     p.add_argument("--proba", action="store_true", help="csak 3 meccs, gyors teszt")
     p.add_argument("--orak", type=int, default=24, help="hány órán belül kezdődő meccsek (alap: 24)")
     p.add_argument("--tomorites", action="store_true", help="tömörített (.csv.gz) mentés – GitHubhoz")
+    p.add_argument("--kozeli", action="store_true", help="óránkénti kezdés előtti mentés, csak párosítható piacok")
     a = p.parse_args()
-    asyncio.run(main(a.proba, a.orak, a.tomorites))
+    asyncio.run(main(a.proba, a.orak, a.tomorites, a.kozeli))

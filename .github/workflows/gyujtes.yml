@@ -45,4 +45,9 @@ jobs:
           git add tippmix_adatok figyelt_bajnoksagok.txt
           git add pinnacle_adatok elemzes 2>/dev/null || git add pinnacle_adatok 2>/dev/null || true
           git commit -m "Gyűjtés $(TZ=Europe/Budapest date +'%Y-%m-%d %H:%M')" || echo "Nincs új adat"
-          git pull --rebase -q && git push
+          # az óránkénti közeli gyűjtés közben is menthet: ütközésnél újrapróbáljuk
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

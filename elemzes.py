@@ -8,6 +8,10 @@ Minden olyan Tippmix-oddsra, amelynek van Pinnacle-megfelelője:
 Kimenet:
   elemzes/ertek_ÉÉÉÉ-HH-NN.csv.gz   – soronként minden párosított odds
   elemzes/napi_osszesito.csv        – naponta piactípusonként: darab, átlagos érték, pozitív arány
+                                      (csak a reggeli, 24 órás gyűjtésből, hogy a napok összevethetők maradjanak)
+  elemzes/idosav_osszesito.csv      – naponta kezdésig hátralévő idősávonként és piactípusonként:
+                                      átlagos érték mentéskor és zárókor, pozitív arány mentéskor
+                                      (az óránkénti "közeli" gyűjtésekkel együtt)
 Futtatás:  python elemzes.py [--datum ÉÉÉÉ-HH-NN]   (alap: tegnap)
 """
 import argparse
@@ -84,6 +88,13 @@ def tippmix_kulcs(r):
     return None
 
 
+IDOSAVOK = [(1, "0–1 óra"), (2, "1–2 óra"), (3, "2–3 óra"), (6, "3–6 óra"), (12, "6–12 óra"), (99, "12+ óra")]
+
+
+def idosav(orak):
+    return next(nev for hatar, nev in IDOSAVOK if orak <= hatar)
+
+
 def olvas(utvonal):
     nyit = gzip.open if str(utvonal).endswith(".gz") else open
     with nyit(utvonal, "rt", encoding="utf-8-sig", newline="") as fh:
@@ -134,15 +145,17 @@ def main():
     for d in (nap - timedelta(days=1), nap):
         fajlok += [f for f in glob.glob(str(GYOKER / "tippmix_adatok" / f"tippmix_{d:%Y-%m-%d}_*.csv*")) if "_proba" not in f]
     KI.mkdir(exist_ok=True)
-    mezok = ["kezdes", "bajnoksag", "meccs", "gyujtes_ido", "kategoria", "piac", "kimenet", "tippmix_odds",
+    mezok = ["kezdes", "bajnoksag", "meccs", "gyujtes_ido", "forras", "orak_kezdesig", "kategoria", "piac", "kimenet", "tippmix_odds",
              "pinnacle_zaro_ar", "valodi_esely_zaro", "ertek_zaro", "valodi_esely_mentéskor", "ertek_mentéskor",
              "fixture_id"]
     stat = defaultdict(lambda: [0, 0.0, 0, 0])  # db, érték összeg, >0 db, >5% db
     legjobbak = []
+    sav = defaultdict(lambda: [0, 0.0, 0, 0.0, 0])  # db, érték zárókor összeg, mentéskori db, mentéskori összeg, mentéskor >0
     with gzip.open(KI / f"ertek_{nap}.csv.gz", "wt", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=mezok, delimiter=";")
         w.writeheader()
         for f in sorted(fajlok):
+            forras = "kozeli" if "_kozeli" in f else "napi"
             for r in olvas(f):
                 if not r.get("kezdes", "").startswith(str(nap)):
                     continue
@@ -157,12 +170,21 @@ def main():
                 ert_z = odds * zaro_p - 1
                 ert_m = odds * most_p - 1 if most_p else None
                 kat = KATEGORIA[k[0]] + SZAKASZ_HU[k[1]]
+                orak = (datetime.strptime(r["kezdes"], "%Y-%m-%d %H:%M")
+                        - datetime.strptime(r["gyujtes_ido"], "%Y-%m-%d %H:%M")).total_seconds() / 3600
                 w.writerow({"kezdes": r["kezdes"], "bajnoksag": r["bajnoksag"], "meccs": r["meccs"],
-                            "gyujtes_ido": r["gyujtes_ido"], "kategoria": kat, "piac": r["piac"],
+                            "gyujtes_ido": r["gyujtes_ido"], "forras": forras, "orak_kezdesig": round(orak, 2),
+                            "kategoria": kat, "piac": r["piac"],
                             "kimenet": r["kimenet"], "tippmix_odds": odds, "pinnacle_zaro_ar": zaro_ar,
                             "valodi_esely_zaro": round(zaro_p, 4), "ertek_zaro": round(ert_z, 4),
                             "valodi_esely_mentéskor": round(most_p, 4) if most_p else "",
                             "ertek_mentéskor": round(ert_m, 4) if ert_m is not None else "", "fixture_id": fid})
+                b = sav[(idosav(orak), kat)]
+                b[0] += 1; b[1] += ert_z
+                if ert_m is not None:
+                    b[2] += 1; b[3] += ert_m; b[4] += ert_m > 0
+                if forras != "napi":
+                    continue
                 s = stat[kat]
                 s[0] += 1; s[1] += ert_z; s[2] += ert_z > 0; s[3] += ert_z > 0.05
                 legjobbak.append((ert_z, r["meccs"], r["piac"], r["kimenet"], odds, zaro_p))
@@ -178,10 +200,31 @@ def main():
         for kat, (db, osz, poz, ot) in sorted(stat.items()):
             w.writerow([nap, kat, db, round(100 * osz / db, 2), round(100 * poz / db, 1), round(100 * ot / db, 1)])
 
-    print(f"{nap}: {sum(s[0] for s in stat.values())} párosított Tippmix-odds\n")
+    sav_fajl = KI / "idosav_osszesito.csv"
+    regi = [] if not sav_fajl.exists() else [x for x in olvas(sav_fajl) if x["nap"] != str(nap)]
+    fej = ["nap", "idosav", "kategoria", "db", "atl_ertek_mentéskor_%", "pozitiv_mentéskor_%", "atl_ertek_zaro_%"]
+    sorrend = {nev: i for i, (_, nev) in enumerate(IDOSAVOK)}
+    with open(sav_fajl, "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.writer(fh, delimiter=";")
+        w.writerow(fej)
+        for x in regi:
+            w.writerow([x[m] for m in fej])
+        for (sv, kat), (db, oz, dm, om, pm) in sorted(sav.items(), key=lambda x: (sorrend[x[0][0]], x[0][1])):
+            w.writerow([nap, sv, kat, db, round(100 * om / dm, 2) if dm else "",
+                        round(100 * pm / dm, 2) if dm else "", round(100 * oz / db, 2)])
+
+    print(f"{nap}: {sum(s[0] for s in stat.values())} párosított Tippmix-odds (reggeli gyűjtés)\n")
     print(f"{'Kategória':45} {'db':>6} {'átl. érték':>10} {'pozitív':>8} {'>5%':>6}")
     for kat, (db, osz, poz, ot) in sorted(stat.items(), key=lambda x: -x[1][0]):
         print(f"{kat:45} {db:6} {100 * osz / db:9.1f}% {100 * poz / db:7.1f}% {100 * ot / db:5.1f}%")
+    print(f"\nIdősávok (kezdésig hátralévő idő, minden gyűjtés):")
+    print(f"{'Idősáv':10} {'db':>7} {'mentéskor':>10} {'zárókor':>9}")
+    for _, nev in IDOSAVOK:
+        t = [v for (sv, _), v in sav.items() if sv == nev]
+        db, dm = sum(v[0] for v in t), sum(v[2] for v in t)
+        if db:
+            ment = f"{100 * sum(v[3] for v in t) / dm:9.1f}%" if dm else f"{'–':>10}"
+            print(f"{nev:10} {db:7} {ment} {100 * sum(v[1] for v in t) / db:8.1f}%")
     print("\nLegnagyobb eltérések (gyanús párosításra is utalhat!):")
     for e, m, pi, ki, o, pz in sorted(legjobbak, reverse=True)[:15]:
         print(f"  {100 * e:+6.1f}%  {m} | {pi} | {ki} @ {o}  (Pinnacle valódi: {1 / pz:.2f})")
