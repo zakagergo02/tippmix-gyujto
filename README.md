@@ -10,7 +10,7 @@ Napi automatikus odds-gyűjtés (GitHub Actions, minden nap 10:00 magyar idő):
    - érték = Tippmix odds × Pinnacle valódi esély − 1 (pozitív = a Tippmix ad többet a piacnál)
    - lapoknál a két iroda számolása eltérhet (piros lap), ezt óvatosan kell kezelni
 
-4. **Közeli gyűjtés** (`kozeli.yml`, óránként 08:47–23:47 magyar idő): a következő 3 órában kezdődő meccsek Tippmix-oddsai, csak a Pinnacle-lel párosítható piacok → `tippmix_adatok/tippmix_*_kozeli.csv.gz`
+4. **Közeli gyűjtés** (`kozeli.yml`, óránként, egész nap): a következő 3 órában kezdődő meccsek Tippmix-oddsai, csak a Pinnacle-lel párosítható piacok → `tippmix_adatok/tippmix_*_kozeli.csv.gz`
    - célja: látszik-e előny kezdés előtt 1–3 órával, és késik-e a Tippmix, amikor a Pinnacle mozdul
    - az elemzés idősávonként összesít: `elemzes/idosav_osszesito.csv`; a `napi_osszesito.csv` továbbra is csak a reggeli gyűjtésből készül
 

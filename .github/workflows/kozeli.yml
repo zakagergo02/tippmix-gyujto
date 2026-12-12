@@ -7,7 +7,7 @@ name: Tippmix közeli gyűjtés (óránként)
 
 on:
   schedule:
-    - cron: "47 7-22 * * *"  # 07:47–22:47 UTC = 08:47–23:47 magyar idő (télen); nem kerek perc, mert azt a GitHub gyakran késlelteti
+    - cron: "47 * * * *"  # óránként, egész nap (nyilvános tároló: korlátlan Actions-perc); nem kerek perc, mert azt a GitHub gyakran késlelteti
   workflow_dispatch:
 
 permissions:
