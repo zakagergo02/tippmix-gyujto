@@ -6,8 +6,8 @@ name: Tippmix közeli gyűjtés (óránként)
 # A Pinnacle-árakat és az elemzést a napi "Tippmix gyűjtés" futás készíti el másnap.
 
 on:
-  schedule:
-    - cron: "47 * * * *"  # óránként, egész nap (nyilvános tároló: korlátlan Actions-perc); nem kerek perc, mert azt a GitHub gyakran késlelteti
+  # Az indítást óránként Claude ütemezett feladata végzi (workflow_dispatch), mert a GitHub ütemezője
+  # ebben a tárolóban nem indított el megbízhatóan / órákat késett.
   workflow_dispatch:
 
 permissions:
