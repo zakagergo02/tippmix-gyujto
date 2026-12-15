@@ -1,0 +1,43 @@
+name: Napi őr (egész nap fut)
+
+# Reggel egyszer kell elindítani; napközben saját magát folytatja, este leáll. Részletek: napi_or.py
+on:
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: "1 = próba (értesítés, egy kör, folytatás); üresen = rendes működés"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: napi_or
+  cancel-in-progress: false
+
+jobs:
+  or:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: a
+      - uses: actions/checkout@v4
+        with:
+          path: b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q websockets requests
+      - name: Őr
+        working-directory: a
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GH_TOKEN: ${{ github.token }}
+          PROBA: ${{ inputs.proba }}
+          PYTHONUNBUFFERED: "1"
+        run: python napi_or.py

@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 
 import pinnacle_gyujto as pg
 import tippmix_gyujto as tg
+from ertesito import kuld, sz
 from elemzes import arres_nelkul, tippmix_kulcs, vonal_str
 
 BP = ZoneInfo("Europe/Budapest")
@@ -234,6 +235,12 @@ async def main(a):
         print(f"{len(ujjelek)} jel.")
         if teszt:
             return
+
+        for j in ujjelek:  # először az értesítés, mert a jel percekig él
+            tipp = j["kimenet"] if j["kulcs"][0] == "1x2" else f"{j['kulcs'][1].replace('.', ',')} gól {'felett' if j['kulcs'][2] == 'Over' else 'alatt'}"
+            kuld(f"{j['meccs']}: {tipp} @ {sz(j['odds'])}",
+                 f"Legalább {sz(j['min_odds'])} oddsig jó. "
+                 + f"Kezdés {j['kezdes'][11:]} ({j['perc']} perc múlva). {j['bajnoksag'].split(' – ')[-1]}. Tét nélküli teszt.", 5, ["zap"])
 
         jelek["jelek"] += ujjelek
         ir(f"jelek_{nap}.json", jelek)
