@@ -1,0 +1,39 @@
+name: Élő Pinnacle-jel figyelő
+
+# Kezdés előtt összeveti a Tippmix és a Pinnacle oddsait (nagyobb ligák). Az indítást Claude ütemezett feladata végzi.
+on:
+  workflow_dispatch:
+    inputs:
+      teszt:
+        description: 'Teszt, pl. "Anglia – Angol Liga 1.=24" (nem ment semmit)'
+        required: false
+        default: ""
+      perc:
+        description: "Tesztnél: hány percen belül kezdődő meccsek"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eles
+  cancel-in-progress: false
+
+jobs:
+  figyelo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q websockets requests
+      - name: Figyelő
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          TESZT: ${{ inputs.teszt }}
+          PERC: ${{ inputs.perc }}
+          PYTHONUNBUFFERED: "1"
+        run: python eles_figyelo.py --teszt "$TESZT" --perc "${PERC:-0}"
