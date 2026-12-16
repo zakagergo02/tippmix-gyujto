@@ -1,0 +1,43 @@
+name: Kézi futás
+
+on:
+  workflow_dispatch:
+    inputs:
+      feladat:
+        type: choice
+        options: [proba, kozeli, eles, pinnacle]
+        default: proba
+      parameter:
+        description: "Nap (ÉÉÉÉ-HH-NN), ha kell"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kezi
+  cancel-in-progress: false
+
+jobs:
+  futas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: zakagergo02/tippmix-adat
+          ssh-key: ${{ secrets.PRIVAT_KULCS }}
+          path: a
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q websockets requests
+      - name: Futás
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          TIPP_KULCS: ${{ secrets.TIPP_KULCS }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FELADAT: ${{ inputs.feladat }}
+          PARAMETER: ${{ inputs.parameter }}
+        run: bash a/futas.sh "$FELADAT" "$PARAMETER"

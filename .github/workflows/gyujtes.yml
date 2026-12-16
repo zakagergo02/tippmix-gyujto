@@ -1,0 +1,32 @@
+name: Napi gyűjtés
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gyujtes
+  cancel-in-progress: false
+
+jobs:
+  futas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: zakagergo02/tippmix-adat
+          ssh-key: ${{ secrets.PRIVAT_KULCS }}
+          path: a
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q websockets requests
+      - name: Futás
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          TIPP_KULCS: ${{ secrets.TIPP_KULCS }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: bash a/futas.sh gyujtes

@@ -1,0 +1,45 @@
+name: Napi futás
+
+on:
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: "1 = próba; üresen = rendes működés"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: napi_or
+  cancel-in-progress: false
+
+jobs:
+  futas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: zakagergo02/tippmix-adat
+          ssh-key: ${{ secrets.PRIVAT_KULCS }}
+          path: a
+      - uses: actions/checkout@v4
+        with:
+          repository: zakagergo02/tippmix-adat
+          ssh-key: ${{ secrets.PRIVAT_KULCS }}
+          path: b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q websockets requests
+      - name: Futás
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          TIPP_KULCS: ${{ secrets.TIPP_KULCS }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GH_TOKEN: ${{ github.token }}
+          PROBA: ${{ inputs.proba }}
+        run: bash a/futas.sh napi_or
