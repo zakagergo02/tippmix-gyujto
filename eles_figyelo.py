@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 import pinnacle_gyujto as pg
 import tippmix_gyujto as tg
 from ertesito import kuld, sz
+from oldalra import kuld_oldalra, tipp
 from elemzes import arres_nelkul, tippmix_kulcs, vonal_str
 
 BP = ZoneInfo("Europe/Budapest")
@@ -38,6 +39,10 @@ LIGAK = {  # Tippmix-név eleje -> OddsPapi bajnokság-azonosító (fontossági 
     "Németország – Bundesliga 1.": 35, "Franciaország – Francia bajnokság": 34, "Anglia – Angol Liga bajnokság": 18,
     "Olaszország – Olasz B ": 53, "Portugália – Portugál bajnokság": 238, "Hollandia – Holland bajnokság": 37,
     "Magyarország – NB I ": 187,
+}
+LIGANEV = {  # ahogy az oldalon megjelenik
+    17: "Premier League", 23: "Serie A", 8: "La Liga", 35: "Bundesliga", 34: "Ligue 1", 18: "Championship",
+    53: "Serie B", 238: "Portugál első osztály", 37: "Holland első osztály", 187: "NB I",
 }
 MIN_PERC, MAX_PERC = 8, 50
 HAVI_KERET, NAPI_HETVEGE, NAPI_HETKOZNAP, ISMETLES_HATAR = 200, 14, 4, 8
@@ -74,6 +79,17 @@ def feltolt(uzenet):
 
 
 # ------------------------------------------------------------------ Tippmix
+
+def oldal_tipp(j):
+    """Egy jel az OddsLens oldal formájában."""
+    tipus, vonal, knev = j["kulcs"]
+    if tipus == "1x2":
+        szoveg = "Döntetlen" if knev == "X" else f"{j['kimenet']} győzelem"
+    else:
+        szoveg = f"{vonal.replace('.', ',')} gól {'felett' if knev == 'Over' else 'alatt'}"
+    return tipp(f"elojel__{j['kezdes'][:10]}__{j['meccs_id']}", "elo", j["kezdes"], j["meccs"],
+                LIGANEV.get(liga_azonosito(j["bajnoksag"] + " ", LIGAK), j["bajnoksag"].split(" – ")[-1]), szoveg, j["odds"], j["min_odds"])
+
 
 def liga_azonosito(nev, ligak):
     return next((i for eleje, i in ligak.items() if nev.startswith(eleje)), None)
@@ -241,6 +257,8 @@ async def main(a):
             kuld(f"{j['meccs']}: {tipp} @ {sz(j['odds'])}",
                  f"Legalább {sz(j['min_odds'])} oddsig jó. "
                  + f"Kezdés {j['kezdes'][11:]} ({j['perc']} perc múlva). {j['bajnoksag'].split(' – ')[-1]}. Tét nélküli teszt.", 5, ["zap"])
+
+        kuld_oldalra([oldal_tipp(j) for j in ujjelek])
 
         jelek["jelek"] += ujjelek
         ir(f"jelek_{nap}.json", jelek)

@@ -33,6 +33,7 @@ jobs:
       - name: Figyelő
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          TIPP_KULCS: ${{ secrets.TIPP_KULCS }}
           TESZT: ${{ inputs.teszt }}
           PERC: ${{ inputs.perc }}
           PYTHONUNBUFFERED: "1"

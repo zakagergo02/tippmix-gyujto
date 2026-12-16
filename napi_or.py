@@ -8,7 +8,7 @@ Reggel egyszer kell elindítani. Egy GitHub-futás legfeljebb 6 óráig tarthat,
 elindítja a saját folytatását, este 21:55-kor leáll. A két munka két külön mappában (a/ és b/) fut,
 hogy a mentések ne zavarják egymást.
 
-Környezet: NTFY_TOPIC, ODDSPAPI_KEY, GH_TOKEN, GITHUB_REPOSITORY; PROBA = "" | "1" | "2"
+Környezet: NTFY_TOPIC, ODDSPAPI_KEY, TIPP_KULCS, GH_TOKEN, GITHUB_REPOSITORY; PROBA = "" | "1" | "2"
 """
 import json
 import os
@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from ertesito import kuld, sz
+from oldalra import kuld_oldalra, tipp
 
 BP = ZoneInfo("Europe/Budapest")
 A = Path(__file__).resolve().parent            # közeli gyűjtés + korai kifizetés
@@ -115,9 +116,13 @@ def korai():
     eredmeny("Korai kifizetés figyelő", True)
     f = A / "eles_adatok" / "korai_ertesitve.json"
     volt = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    uj = {k: v for k, v in talalat.items() if k not in volt and v["date"] == nap and 1.495 <= v["odds"] < 1.905
-          and v["kickoff"] > most().strftime("%H:%M")}
+    mai = {k: v for k, v in talalat.items() if v["date"] == nap and 1.495 <= v["odds"] < 1.905
+           and v["kickoff"] > most().strftime("%H:%M")}
+    uj = {k: v for k, v in mai.items() if k not in volt}
     log(f"korai: {len(talalat)} meccs felel meg, {len(uj)} új a Fő listán")
+    # Minden mai meccset újraküldünk: ha egyszer nem sikerült, a következő órában pótlódik.
+    eredmeny("Fő lista küldése az oldalra", kuld_oldalra([
+        tipp(k, "fo", f"{nap} {v['kickoff']}", v["match"], v["league"], f"{v['pick']} győzelem", v["odds"], 1.50) for k, v in mai.items()]))
     if not uj:
         return
     sorok = [f"{'★ ' if v['csalodott'] else ''}{v['kickoff']} {v['match']}: {v['pick']} @ {sz(v['odds'])}"
