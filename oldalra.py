@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-CIM = "https://oddslens.hu/api/uj/tippek"
+CIM = "https://www.oddslens.hu/api/uj/tippek"  # www nélkül átirányít, és a kulcs elveszne
 BP = ZoneInfo("Europe/Budapest")
 
 
@@ -47,3 +47,10 @@ def kuld_oldalra(tippek):
             time.sleep(3 * (i + 1))
     print("! oldal:", hiba)
     return False
+
+
+if __name__ == "__main__":  # kapcsolatpróba: üres küldés, az adatbázisba nem ír
+    v = requests.post(CIM, json={}, headers={"Authorization": f"Bearer {os.environ.get('TIPP_KULCS', '').strip()}"},
+                      timeout=20, allow_redirects=False)
+    print("HTTP", v.status_code)
+    raise SystemExit(v.status_code != 200)
