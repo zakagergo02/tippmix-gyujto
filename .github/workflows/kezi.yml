@@ -5,7 +5,7 @@ on:
     inputs:
       feladat:
         type: choice
-        options: [proba, kozeli, eles, pinnacle]
+        options: [proba, kozeli, eles, pinnacle, labor]
         default: proba
       parameter:
         description: "Nap (ÉÉÉÉ-HH-NN), ha kell"
