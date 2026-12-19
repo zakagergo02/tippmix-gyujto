@@ -5,10 +5,10 @@ on:
     inputs:
       feladat:
         type: choice
-        options: [proba, kozeli, eles, pinnacle, labor, apifoci]
+        options: [proba, kozeli, eles, pinnacle, labor, apifoci, hirek]
         default: proba
       parameter:
-        description: "Nap (ÉÉÉÉ-HH-NN), ha kell"
+        description: "Nap (ÉÉÉÉ-HH-NN) vagy azonosító, ha kell"
         required: false
         default: ""
 
