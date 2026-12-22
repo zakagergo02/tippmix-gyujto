@@ -5,7 +5,7 @@ on:
     inputs:
       feladat:
         type: choice
-        options: [proba, kozeli, eles, pinnacle, labor, apifoci, hirek, lezar]
+        options: [proba, kozeli, eles, pinnacle, labor, apifoci, hirek, lezar, hlproba]
         default: proba
       parameter:
         description: "Nap (ÉÉÉÉ-HH-NN) vagy azonosító, ha kell"
@@ -38,6 +38,7 @@ jobs:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           TIPP_KULCS: ${{ secrets.TIPP_KULCS }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           FELADAT: ${{ inputs.feladat }}
           PARAMETER: ${{ inputs.parameter }}
