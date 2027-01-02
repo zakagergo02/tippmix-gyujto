@@ -5,7 +5,7 @@ on:
     inputs:
       feladat:
         type: choice
-        options: [proba, kozeli, eles, pinnacle, labor, apifoci, hirek, lezar, hlproba, darts, pinnacledarts, heti, meta, elemzes, jelentes]
+        options: [proba, kozeli, eles, pinnacle, labor, apifoci, hirek, lezar, hlproba, darts, pinnacledarts, heti, meta, elemzes, jelentes, ertesites]
         default: proba
       parameter:
         description: "Nap (ÉÉÉÉ-HH-NN) vagy azonosító, ha kell"
